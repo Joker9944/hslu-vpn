@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+IMAGE=localhost/hslu-vpn
+PROXY_PORT=${HSLU_VPN_PORT:-1080}
+here=$(dirname "$(realpath "$0")")
+
+usage() {
+	echo "usage: $(basename "$0") build <installer.deb> | run | stop" >&2
+	exit 2
+}
+
+build() {
+	local deb=${1:?installer .deb required}
+	local ctx
+	ctx=$(mktemp -d)
+	trap 'rm -rf "$ctx"' RETURN
+	cp "$deb" "$ctx/pulsesecure.deb"
+	podman build --build-context deb="$ctx" -t "$IMAGE" "$here"
+}
+
+run() {
+	local args=(
+		--rm
+		--name hslu-vpn
+		--userns=keep-id
+		--user 0
+		--cap-add NET_ADMIN
+		--device /dev/net/tun
+		--device /dev/dri
+		--security-opt label=disable
+		-p "127.0.0.1:$PROXY_PORT:1080"
+		-v hslu-vpn-state:/var/lib/pulsesecure
+		-v hslu-vpn-home:/home/vpn
+		-e HOST_UID="$(id -u)"
+		-e HOST_GID="$(id -g)"
+	)
+	if [[ -t 0 ]]; then
+		args+=(-it)
+	fi
+	if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+		args+=(-v "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY:/run/wayland-0" -e WAYLAND_DISPLAY=/run/wayland-0)
+	fi
+	if [[ -n ${DISPLAY:-} ]]; then
+		args+=(-v /tmp/.X11-unix:/tmp/.X11-unix:ro -e DISPLAY="$DISPLAY")
+		if [[ -n ${XAUTHORITY:-} ]]; then
+			args+=(-v "$XAUTHORITY:/tmp/.Xauthority:ro" -e XAUTHORITY=/tmp/.Xauthority)
+		fi
+	fi
+	podman run "${args[@]}" "$IMAGE"
+}
+
+case ${1:-run} in
+build) build "${2:-}" ;;
+run) run ;;
+stop) podman stop hslu-vpn ;;
+*) usage ;;
+esac
