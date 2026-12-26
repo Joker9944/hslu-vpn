@@ -3,6 +3,7 @@ FROM docker.io/library/ubuntu:24.04
 ARG DEBIAN_FRONTEND=noninteractive
 
 # The installer's maintainer scripts call systemctl, which a container has no use for.
+# hadolint ignore=DL3008
 RUN --mount=type=bind,from=deb,source=pulsesecure.deb,target=/tmp/pulsesecure.deb \
     ln -s /bin/true /usr/bin/systemctl \
     && apt-get update \

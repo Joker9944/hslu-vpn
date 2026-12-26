@@ -26,7 +26,7 @@ Connections and login cookies persist in the podman volumes `hslu-vpn-state` and
 
 ## Browser
 
-`proxy.pac` routes `*.hslu.ch` through the proxy and everything else directly. In LibreWolf/Firefox, go to Settings → Network Settings, set *Automatic proxy configuration URL* to `file:///path/to/proxy.pac`, and enable *Proxy DNS when using SOCKS v5*.
+`proxy.pac` routes `*.hslu.ch` through the proxy and everything else directly. In LibreWolf/Firefox, go to Settings → Network Settings, set _Automatic proxy configuration URL_ to `file:///path/to/proxy.pac`, and enable _Proxy DNS when using SOCKS v5_.
 
 To check from a shell:
 

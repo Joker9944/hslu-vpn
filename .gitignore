@@ -1,3 +1,6 @@
 *.deb
 *.rpm
 ps-pulse-linux-*/
+/result*
+/.pre-commit-config.yaml
+/.direnv

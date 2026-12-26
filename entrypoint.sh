@@ -16,9 +16,8 @@ dbus-daemon --system --fork
 
 /opt/pulsesecure/bin/pulsesecure
 for _ in $(seq 50); do
-	dbus-send --system --print-reply --dest=org.freedesktop.DBus / \
-		org.freedesktop.DBus.NameHasOwner string:net.psecure.pulse 2>/dev/null |
-		grep -q 'boolean true' && break
+	grep -q 'boolean true' <<<"$(dbus-send --system --print-reply --dest=org.freedesktop.DBus / \
+		org.freedesktop.DBus.NameHasOwner string:net.psecure.pulse 2>/dev/null)" && break
 	sleep 0.2
 done
 
